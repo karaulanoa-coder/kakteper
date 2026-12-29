@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% from "_m.html" import row %}{% block title %}{{ name }}: что меняется | {{ site.name }}{% endblock %}
+{% block main %}<section class="wrap list top"><h1>{{ name }}</h1>{% for p in posts %}{{ row(p) }}{% endfor %}</section>{% endblock %}

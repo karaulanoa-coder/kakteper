@@ -1,0 +1,17 @@
+{
+  "name": "Как теперь",
+  "tagline": "Что меняется в законах, выплатах и правилах: с какого числа, кого касается и что делать",
+  "url": "https://olegwald.com/kakteper",
+  "demo": true,
+  "sections": {"avto": "Авто", "dengi": "Банки и вклады", "pensii": "Пенсии", "vyplaty": "Выплаты", "dokumenty": "Документы", "rabota": "Работа", "zhkh": "Жильё и ЖКХ", "zdorove": "Здоровье", "internet": "Связь и интернет"},
+  "model": "gemini-3.8-flash",
+  "drafts_per_run": 1,
+  "max_open_drafts": 4,
+  "feeds": {
+    "Кремль": "http://kremlin.ru/acts/news/feed",
+    "Правительство": "http://government.ru/all/rss/",
+    "Банк России": "https://www.cbr.ru/rss/RssPress",
+    "Банк России, документы": "https://www.cbr.ru/rss/RssNews",
+    "Проекты документов": "https://regulation.gov.ru/api/public/Rss/"
+  }
+}

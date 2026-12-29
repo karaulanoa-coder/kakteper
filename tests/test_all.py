@@ -1,0 +1,41 @@
+import sys, pathlib
+from datetime import date
+sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "scripts"))
+import radar, gate, write, build
+from common import slugify
+
+def test_radar_keeps_people_topics():
+    f = [{"title": t, "url": str(i)} for i, t in enumerate(["Усилена ответственность за неоплату проезда по платным дорогам", "Полку присвоено наименование «гвардейский»", "Уточняется порядок жилищного обеспечения военнослужащих", "Подписан закон о страховых пенсиях"])]
+    assert [i["url"] for i in radar.fresh(f, set(), False)] == ["0", "3"]
+    assert radar.fresh(f, set(), True) == [] and [i["url"] for i in radar.fresh(f, {"0"}, False)] == ["3"]
+
+def test_radar_reads_rss_and_atom():
+    assert radar.items("<rss><channel><item><title>А\n Б</title><link>http://x/1</link></item></channel></rss>") == [{"title": "А Б", "url": "http://x/1"}]
+    assert radar.items('<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>В</title><link href="http://x/2"/></entry></feed>')[0]["url"] == "http://x/2"
+
+SRC = "Штраф за неоплату проезда вырастет с 1 500 до 10 000 рублей. Закон вступит в силу 8 января 2027 года. Один штраф за сутки на каждую дорогу. " * 5
+def good(): return {"title": "Штраф за неоплату платной дороги вырастет", "description": "С 8 января 2027 года за неоплату проезда легковой машине грозит 10 000 рублей вместо прежних 1 500 рублей, а не предупреждение.", "section": "avto", "effective": "2027-01-08",
+    "who": ["Водители"], "table": [["Легковая", "1 500 ₽", "10 000 ₽"]], "body": "Новый штраф 10 000 рублей.\n\n## Что делать\n\n" + "Проверьте долг на сайте оператора дороги и оплатите вовремя сами. " * 20,
+    "facts": [{"claim": "a", "url": "u", "quote": "с 1 500 до 10 000 рублей"}, {"claim": "b", "url": "u", "quote": "в силу 8 января 2027"}, {"claim": "c", "url": "u", "quote": "Один штраф за сутки"}]}
+
+def test_gate():
+    assert gate.check(good(), {"u": SRC}) == []
+    p = good(); p["body"] += " Скидка 77%."; p["facts"][0]["quote"] = "министр обещал всё отменить"
+    b = " ".join(gate.check(p, {"u": SRC})); assert "77" in b and "нет в источнике" in b
+
+def test_writer():
+    item = {"title": "т", "url": "u", "source": "Кремль"}
+    d, _ = write.draft(item, fetch=lambda u: SRC, model=lambda p: good()); assert d["problems"] == [] and d["slug"].startswith("shtraf")
+    assert write.draft(item, fetch=lambda u: SRC, model=lambda p: {"skip": True, "reason": "не для людей"}) == (None, "не для людей")
+
+def test_site_builds():
+    build.main(date(2026, 12, 30)); home = (build.OUT / "index.html").read_text()
+    assert home.index("8</b>") > home.index("1</b>") and "Уже действует" not in home
+    import re
+    for f in build.OUT.rglob("*.html"):
+        for h in re.findall(r'href="' + build.BASE + r'(/[^"#]*)"', f.read_text()):
+            t = build.OUT / h.lstrip("/"); assert (t / "index.html").exists() or t.is_file(), (f, h)
+    build.main(date(2027, 1, 2)); assert "Уже действует" in (build.OUT / "index.html").read_text()
+
+def test_markdown_safe():
+    o = build.md("<script>x</script> [a](javascript:alert(1))"); assert "<script" not in o and "javascript" not in o

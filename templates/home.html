@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% from "_m.html" import leaf, row %}{% block main %}
+<div class="wrap intro"><h1>Что меняется в законах и&nbsp;когда</h1><p>Кого касается, было и&nbsp;стало, что делать. По&nbsp;официальным документам.</p></div>
+{% if soon %}<section class="wrap cal" aria-label="Календарь изменений">{% for d in soon %}<div class="day{% if loop.first %} next{% endif %}">{{ leaf(d.day, d.month, d.year) }}<ul>{% for p in d.posts %}<li><a href="{{ p.path }}">{{ p.title|nb }}</a>{% if p.table %}<span><s>{{ p.table[0][1]|nb }}</s> <em>{{ p.table[0][2]|nb }}</em></span>{% endif %}</li>{% endfor %}</ul></div>{% endfor %}</section>{% endif %}
+<section class="wrap list"><h2>Новые разборы</h2>{% for p in latest %}{{ row(p) }}{% endfor %}</section>
+{% if past %}<section class="wrap list"><h2>Уже действует</h2>{% for d in past[:6] %}{% for p in d.posts %}{{ row(p) }}{% endfor %}{% endfor %}</section>{% endif %}{% endblock %}

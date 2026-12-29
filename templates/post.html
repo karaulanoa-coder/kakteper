@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "_m.html" import leaf, row %}{% block title %}{{ p.title }}{% endblock %}{% block desc %}{{ p.description }}{% endblock %}
+{% block head %}<meta property="og:type" content="article"><script type="application/ld+json">{{ ld|safe }}</script>{% endblock %}
+{% block main %}<article class="wrap post"><header>{{ leaf(p.effective[8:]|int, (p.effective|ru).split('\u00a0')[1], p.effective[:4]) }}<div><p class="crumb"><a href="/{{ p.section }}/">{{ p.sec }}</a></p><h1>{{ p.title|nb }}</h1></div></header>
+<div class="cols"><div class="body"><p class="dek">{{ p.description|nb }}</p>
+<div class="scroll"><table><thead><tr><th>Что</th><th>Было</th><th>Стало</th></tr></thead><tbody>{% for r in p.table %}<tr><th scope="row">{{ r[0]|nb }}</th><td>{{ r[1]|nb }}</td><td><strong>{{ r[2]|nb }}</strong></td></tr>{% endfor %}</tbody></table></div>
+{{ p.html|safe }}</div>
+<aside><h2>Кого касается</h2><ul>{% for w in p.who %}<li>{{ w|nb }}</li>{% endfor %}</ul><h2>Источники</h2><ul>{% for s in p.sources %}<li><a href="{{ s.url }}" rel="noopener">{{ s.title|nb }}</a></li>{% endfor %}</ul><p>Проверено {{ p.updated|ru }}</p></aside></div></article>
+{% if more %}<section class="wrap list"><h2>Ещё изменения</h2>{% for x in more %}{{ row(x) }}{% endfor %}</section>{% endif %}{% endblock %}
