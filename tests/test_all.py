@@ -26,6 +26,8 @@ def test_gate():
 def test_writer():
     item = {"title": "т", "url": "u", "source": "Кремль"}
     d, _ = write.draft(item, fetch=lambda u: SRC, model=lambda p: good()); assert d["problems"] == [] and d["slug"].startswith("shtraf")
+    calls = []; d, _ = write.draft(item, fetch=lambda u: SRC, model=lambda p: calls.append(1) or good() | {"effective": "", "missing": ["размер штрафа"]})
+    assert len(calls) == 1 and d["problems"] == ["нет даты вступления в силу", "найти: размер штрафа"]
     assert write.draft(item, fetch=lambda u: SRC, model=lambda p: {"skip": True, "reason": "не для людей"}) == (None, "не для людей")
 
 def test_site_builds():
