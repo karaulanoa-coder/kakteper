@@ -1,7 +1,7 @@
 {
   "name": "Как теперь",
   "tagline": "Что меняется в законах, выплатах и правилах: с какого числа, кого касается и что делать",
-  "url": "https://olegwald.com/kakteper",
+  "url": "https://kakteper.ru",
   "demo": true,
   "sections": {"avto": "Авто", "dengi": "Банки и вклады", "pensii": "Пенсии", "vyplaty": "Выплаты", "dokumenty": "Документы", "rabota": "Работа", "zhkh": "Жильё и ЖКХ", "zdorove": "Здоровье", "internet": "Связь и интернет"},
   "model": "gemini-3.8-flash",
