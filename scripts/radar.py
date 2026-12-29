@@ -23,6 +23,7 @@ def fresh(found, seen, first_run):
     return [] if first_run else [i for i in new if PEOPLE.search(i["title"]) and not SKIP.search(i["title"])]
 
 def main():
+    DATA.mkdir(exist_ok=True)
     seen_file, inbox_file = DATA / "seen.json", DATA / "inbox.json"
     seen = json.loads(seen_file.read_text()) if seen_file.exists() else {}
     inbox = json.loads(inbox_file.read_text()) if inbox_file.exists() else []

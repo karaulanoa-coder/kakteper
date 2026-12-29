@@ -71,6 +71,11 @@ def draft(item, fetch=page_text, model=ask):
 
 def main():
     f = DATA / "inbox.json"; inbox = json.loads(f.read_text()) if f.exists() else []
+    if not os.environ.get("GEMINI_API_KEY"):
+        for i in inbox[-3:]:
+            try: t = page_text(i["url"]); print("нет ключа Gemini; источник читается:", len(t), "знаков |", t[:160])
+            except Exception as e: print("нет ключа Gemini; источник не открылся:", i["url"], e)
+        return
     room = min(SITE["drafts_per_run"], SITE["max_open_drafts"] - len(load(DRAFTS)))
     done, tried, rest = 0, 0, []
     for item in reversed(inbox):  # сначала самое свежее
