@@ -32,12 +32,17 @@ def test_writer():
 
 def test_site_builds():
     build.main(date(2026, 12, 30)); home = (build.OUT / "index.html").read_text()
-    assert home.index("8</b>") > home.index("1</b>") and "Уже действует" not in home
+    import json as j
+    slides = j.loads(home.split('id="slides">')[1].split("</script>")[0])
+    assert [x["iso"] for x in slides] == sorted(x["iso"] for x in slides) and slides[0]["when"] == "Через 2\u00a0дня"
     import re
     for f in build.OUT.rglob("*.html"):
         for h in re.findall(r'href="' + build.BASE + r'(/[^"#]*)"', f.read_text()):
-            t = build.OUT / h.lstrip("/"); assert (t / "index.html").exists() or t.is_file(), (f, h)
-    build.main(date(2027, 1, 2)); assert "Уже действует" in (build.OUT / "index.html").read_text()
+            t = build.OUT / h.split("?")[0].lstrip("/"); assert (t / "index.html").exists() or t.is_file(), (f, h)
+    build.main(date(2027, 1, 2)); assert "действует с 1" in (build.OUT / "index.html").read_text()
 
 def test_markdown_safe():
     o = build.md("<script>x</script> [a](javascript:alert(1))"); assert "<script" not in o and "javascript" not in o
+
+def test_when():
+    d = date(2026, 12, 30); assert [build.when(x, d) for x in ("2026-12-30", "2026-12-31", "2027-01-20", "2027-01-10")] == ["Уже действует", "Завтра", "Через 21\u00a0день", "Через 11\u00a0дней"]

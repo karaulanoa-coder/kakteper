@@ -1,10 +1,12 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}{{ site.name }}: что меняется в законах и правилах{% endblock %}</title><meta name="description" content="{% block desc %}{{ site.tagline }}{% endblock %}">
 <link rel="canonical" href="{{ url }}{{ path }}">{% if site.demo %}<meta name="robots" content="noindex">{% endif %}
-<meta property="og:title" content="{{ self.title() }}"><meta property="og:description" content="{{ self.desc() }}"><meta property="og:url" content="{{ url }}{{ path }}"><meta property="og:locale" content="ru_RU">
-<link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/svg+xml" href="/static/icon.svg"><link rel="preload" href="/static/fonts/golos-cyr.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/site.css"><meta name="theme-color" content="#ffffff">{% block head %}{% endblock %}</head><body>
+<meta property="og:title" content="{{ self.title() }}"><meta property="og:description" content="{{ self.desc() }}"><meta property="og:url" content="{{ url }}{{ path }}"><meta property="og:locale" content="ru_RU"><meta property="og:image" content="{{ url }}/static/og.png">
+<link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" type="image/svg+xml" href="/static/icon.svg"><link rel="apple-touch-icon" href="/static/touch.png">
+<link rel="preload" href="/static/fonts/dela-cyr.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/static/fonts/golos-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css?v={{ v }}"><script src="/static/app.js?v={{ v }}" defer></script><meta name="theme-color" content="#1c1a45">{% block head %}{% endblock %}</head><body>
 <a class="skip" href="#main">К содержанию</a>
-<header class="head"><div class="wrap"><a class="brand" href="/">Как <b>теперь</b></a><nav aria-label="Разделы">{% for k,n in menu.items() %}<a href="/{{ k }}/"{% if path.startswith('/'+k+'/') %} aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}</nav></div></header>
+<header class="head"><div class="wrap"><a class="brand" href="/" aria-label="Как теперь, на главную">{% include "_mark.svg" %}<span aria-hidden="true">ак теперь</span></a>
+<nav aria-label="Разделы">{% for k,n in menu.items() %}<a class="key small" style="--k:{{ colors[k] }}" href="/{{ k }}/"{% if path.startswith('/'+k+'/') %} aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}</nav></div></header>
 <main id="main">{% block main %}{% endblock %}</main>
 <footer><div class="wrap"><p>© {{ year }} {{ site.name }}. Сайт объясняет изменения, но не заменяет юриста.</p><p><a href="/o-sayte/">Как мы работаем</a><a href="/rss.xml">RSS</a></p></div></footer></body></html>

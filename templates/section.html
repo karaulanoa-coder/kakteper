@@ -1,2 +1,2 @@
 {% extends "base.html" %}{% from "_m.html" import row %}{% block title %}{{ name }}: что меняется | {{ site.name }}{% endblock %}
-{% block main %}<section class="wrap list top"><h1>{{ name }}</h1>{% for p in posts %}{{ row(p) }}{% endfor %}</section>{% endblock %}
+{% block main %}<section class="band" style="--c:{{ colors[key] }}"><div class="wrap"><h1>{{ name }}</h1></div></section><section class="wrap list"><div class="rows">{% for p in posts %}{{ row(p, colors) }}{% endfor %}</div></section>{% endblock %}
