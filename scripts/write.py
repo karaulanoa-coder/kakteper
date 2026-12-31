@@ -1,5 +1,5 @@
 """Gemini пишет черновики по документам из data/inbox.json. Сам ничего не публикует."""
-import json, os, re, sys, time
+import io, json, os, re, sys, time
 from datetime import datetime, timezone
 import requests
 from bs4 import BeautifulSoup
@@ -33,6 +33,9 @@ API = "https://generativelanguage.googleapis.com/v1beta/"
 
 def page_text(url):
     r = requests.get(url, headers=UA, timeout=30); r.raise_for_status()
+    if r.content[:5] == b"%PDF-":
+        from pypdf import PdfReader
+        return " ".join(" ".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(r.content)).pages[:12]).split())[:12000]
     soup = BeautifulSoup(r.content, "html.parser")
     for t in soup(["script", "style", "nav", "footer", "aside", "form"]): t.decompose()
     box = soup.select_one(".read__internal_content, .entry-content, [itemprop=articleBody], .reader_article_body, .landing-text, article, main") or soup.body or soup
