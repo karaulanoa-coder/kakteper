@@ -25,6 +25,7 @@ def generate(scene, key):
             last = f"{m}: ответ без картинки"
         else: last = f"{m} {r.status_code}: {' '.join(r.text.split())[:260]}"
         print(last, file=sys.stderr)
+        if r.status_code == 429: break
     raise RuntimeError(last)
 
 def store(slug, raw):
@@ -41,7 +42,9 @@ def main():
         for p in load(folder):
             if not p.get("photo") or p.get("image") or p.get("photo_tries", 0) >= 3: continue
             try: store(p["slug"], generate(p["photo"], key)); p["image"] = p["slug"]; print("фото:", p["slug"])
-            except Exception as e: bad += 1; p["photo_tries"] = p.get("photo_tries", 0) + 1; print("не вышло:", p["slug"], e, file=sys.stderr)
+            except Exception as e:
+                if " 429: " in str(e): return print("лимит Gemini на картинки исчерпан или не подключён")
+                bad += 1; p["photo_tries"] = p.get("photo_tries", 0) + 1; print("не вышло:", p["slug"], e, file=sys.stderr)
             save(folder, p); time.sleep(4)
             if bad >= 2: return
 if __name__ == "__main__": main()
