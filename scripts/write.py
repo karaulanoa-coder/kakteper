@@ -41,8 +41,14 @@ def page_text(url):
     box = soup.select_one(".read__internal_content, .entry-content, [itemprop=articleBody], .reader_article_body, .landing-text, article, main") or soup.body or soup
     return " ".join(box.get_text(" ").split())[:12000]
 
+class Busy(RuntimeError):
+    """Gemini временно недоступен: лимит, перегрузка или сеть. Документ не виноват, попытку ему не засчитываем."""
+
 def models(key):
-    r = requests.get(API + "models?pageSize=200", headers={"x-goog-api-key": key}, timeout=30); r.raise_for_status()
+    try: r = requests.get(API + "models?pageSize=200", headers={"x-goog-api-key": key}, timeout=30)
+    except (requests.Timeout, requests.ConnectionError) as e: raise Busy(type(e).__name__)
+    if r.status_code in (429, 500, 503): raise Busy(f"список моделей: {r.status_code}")
+    r.raise_for_status()
     names = [m["name"].split("/")[1] for m in r.json()["models"] if "generateContent" in m.get("supportedGenerationMethods", [])]
     flash = sorted((n for n in names if re.fullmatch(r"gemini-[\d.]+-flash(-lite)?", n)), key=lambda n: (-float(n.split("-")[1]), n))
     return list(dict.fromkeys([SITE["model"]] * (SITE["model"] in names) + flash))[:4]
@@ -58,7 +64,7 @@ def ask(prompt):
             if r.ok: return json.loads("".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"]))
             last = f"{m} {r.status_code}: {' '.join(r.text.split())[:300]}"; print(last, file=sys.stderr)
             if r.status_code not in (404, 429, 500, 503): raise RuntimeError(last)
-    raise RuntimeError(last)
+    raise Busy(last)
 
 PLAN = """
 
@@ -103,18 +109,20 @@ def main():
             except Exception as e: print("нет ключа Gemini; источник не открылся:", i["url"], e)
         return
     room = min(SITE["drafts_per_run"], SITE["max_open_drafts"] - len(load(DRAFTS)))
-    done, tried, rest = 0, 0, []
+    done, tried, rest, busy = 0, 0, [], False
     plan, due = planned(datetime.now(timezone.utc).date().isoformat())
     for item in due[:room]:
         try: post, why = draft(item)
+        except Busy as e: busy = True; print("Gemini занят, план подождёт:", e, file=sys.stderr); break
         except Exception as e: post, why = None, str(e)
         if post: save(DRAFTS, post); item["done"] = post["slug"]; done += 1; print("по плану:", post["slug"], post["problems"] or "чисто")
         else: item["tries"] = item.get("tries", 0) + 1; print("план не вышел:", item["plan"], why, file=sys.stderr)
     if due: (DATA / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n")
     for item in reversed(inbox):  # сначала самое свежее
-        if done >= room or tried >= 4 or item.get("tries", 0) >= 3: rest.append(item); continue
+        if busy or done >= room or tried >= 4 or item.get("tries", 0) >= 3: rest.append(item); continue
         tried += 1
         try: post, why = draft(item)
+        except Busy as e: busy = True; print("Gemini занят, очередь подождёт:", e, file=sys.stderr); rest.append(item); continue
         except Exception as e: print("ошибка:", item["title"], e, file=sys.stderr); rest.append(item | {"tries": item.get("tries", 0) + 1}); continue
         if post and not (POSTS / f"{post['slug']}.json").exists(): save(DRAFTS, post); done += 1; print("черновик:", post["slug"], post["problems"] or "чисто")
         else: print("пропуск:", item["title"], "—", why)

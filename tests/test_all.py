@@ -63,3 +63,20 @@ def test_photo_files(tmp_path, monkeypatch):
     import images, io; from PIL import Image
     monkeypatch.setattr(images, "ROOT", tmp_path); (tmp_path / "static").mkdir(); b = io.BytesIO(); Image.new("RGB", (1000, 800)).save(b, "PNG"); images.store("a", b.getvalue())
     assert Image.open(tmp_path / "static/img/a.jpg").size == (1200, 675) and Image.open(tmp_path / "static/img/a-s.webp").size == (480, 270)
+
+def test_busy_gemini_keeps_queue(tmp_path, monkeypatch):
+    import json as j
+    q = [{"title": str(n), "url": f"u{n}", "source": "s"} for n in range(6)]
+    (tmp_path / "inbox.json").write_text(j.dumps(q)); monkeypatch.setattr(write, "DATA", tmp_path); monkeypatch.setattr(write, "DRAFTS", tmp_path / "drafts"); monkeypatch.setenv("GEMINI_API_KEY", "k")
+    calls = []
+    def busy(i): calls.append(i); raise write.Busy("429")
+    monkeypatch.setattr(write, "draft", busy); write.main()
+    assert len(calls) == 1 and j.loads((tmp_path / "inbox.json").read_text()) == q
+
+def test_pdf_source(monkeypatch):
+    import io; from pypdf import PdfWriter
+    b = io.BytesIO(); w = PdfWriter(); w.add_blank_page(100, 100); w.write(b)
+    class R:
+        content = b.getvalue()
+        def raise_for_status(self): pass
+    monkeypatch.setattr(write.requests, "get", lambda *a, **k: R()); assert write.page_text("u") == ""
