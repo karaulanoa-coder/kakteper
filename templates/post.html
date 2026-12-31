@@ -5,5 +5,5 @@
 {% if p.image %}<figure><img src="/static/img/{{ p.image }}.webp" width="1200" height="675" alt="{{ p.photo_alt or p.title }}" fetchpriority="high"><figcaption>Изображение создано нейросетью</figcaption></figure>{% endif %}
 <div class="cmp">{% for r in p.table %}<div><p>{{ r[0]|nb }}</p><p class="was"><span>Было</span>{{ r[1]|nb }}</p><p class="now"><span>Стало</span>{{ r[2]|nb }}</p></div>{% endfor %}</div>
 {{ p.html|safe }}<p class="share"><button class="key big" type="button" id="share" hidden>Отправить близким</button></p></div>
-<aside><h2>Кого касается</h2><ul>{% for w in p.who %}<li>{{ w|nb }}</li>{% endfor %}</ul><h2>Источники</h2><ul>{% for s in p.sources %}<li><a href="{{ s.url }}" rel="noopener">{{ s.title|nb }}</a></li>{% endfor %}</ul><p>Проверено {{ p.updated|ru }}</p></aside></div></article>
+<aside><h2>Кого касается</h2><ul>{% for w in p.who %}<li>{{ w|nb }}</li>{% endfor %}</ul><p>Проверено {{ p.updated|ru }}</p></aside></div></article>
 {% if more %}<section class="wrap list"><h2>Ещё изменения</h2><div class="rows">{% for x in more %}{{ row(x, colors) }}{% endfor %}</div></section>{% endif %}{% endblock %}
