@@ -62,4 +62,4 @@ def test_plan_is_valid():
 def test_photo_files(tmp_path, monkeypatch):
     import images, io; from PIL import Image
     monkeypatch.setattr(images, "ROOT", tmp_path); (tmp_path / "static").mkdir(); b = io.BytesIO(); Image.new("RGB", (1000, 800)).save(b, "PNG"); images.store("a", b.getvalue())
-    assert Image.open(tmp_path / "static/img/a.jpg").size == (1280, 720) and Image.open(tmp_path / "static/img/a-s.webp").size == (480, 270)
+    assert Image.open(tmp_path / "static/img/a.jpg").size == (1200, 675) and Image.open(tmp_path / "static/img/a-s.webp").size == (480, 270)

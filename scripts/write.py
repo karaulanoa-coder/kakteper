@@ -92,7 +92,7 @@ def draft(item, fetch=page_text, model=ask):
         if p.get("skip"): return None, p.get("reason", "")
         bad = check(p, texts)
     return p | {"slug": slugify(p["title"]), "problems": bad + [f"найти: {m}" for m in p["missing"]], "sources": [{"url": u, "title": f"{item['title']} ({item['source']})" if not item.get("plan") else u.split("//")[-1].split("/")[0].removeprefix("www.")} for u in texts],
-                **({"plan": item["plan"], "photo": item["photo"]} if item.get("plan") else {}),
+                **({k: item[k] for k in ("plan", "photo", "photo_alt", "image") if k in item} if item.get("plan") else {}),
                 "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}, ""
 
 def main():

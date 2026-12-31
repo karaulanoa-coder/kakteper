@@ -14,7 +14,9 @@
       "https://kontur.ru/articles/2992",
       "https://aif.ru/money/mymoney/detskie-posobiya-v-2027-godu-4-vazhnyh-izmeneniya"
     ],
-    "done": "edinoe-posobie-2027-novye-pravila-summy-i-proverka-schetov"
+    "done": "edinoe-posobie-2027-novye-pravila-summy-i-proverka-schetov",
+    "image": "plan-posobie",
+    "photo_alt": "Мама вешает детскую куртку в прихожей"
   },
   {
     "plan": "perevody",
@@ -29,7 +31,9 @@
       "https://ppt.ru/news/ndfl/kontrol-perevodov-s-2027-goda-kosnetsya-tekh-kto-skryvaet-dokhod",
       "https://www.newsvl.ru/economics/2026/12/29/242365/",
       "https://kontur-center.ru/news/elba/perevody-na-kartu-v-2027-godu-fns-poluchit-dannye-o-podozritelnyh-postupleniyah/"
-    ]
+    ],
+    "image": "plan-perevody",
+    "photo_alt": "Покупатель на рынке держит телефон, чтобы перевести деньги продавцу"
   },
   {
     "plan": "imei",
@@ -45,7 +49,9 @@
       "https://www.comss.ru/page.php?id=23205",
       "https://cisoclub.ru/mincifry-oproverglo-massovoe-otkljuchenie-smartfonov-v-rossii-iz-za-zapuska-bazy-imei/",
       "https://verstka.media/edinaya-baza-imei-chto-eto-takoe-i-chto-izmenitsya-dlya-vladelczev-smartfonov"
-    ]
+    ],
+    "image": "plan-imei",
+    "photo_alt": "Смартфоны на столе мастерской по ремонту"
   },
   {
     "plan": "pdd",
@@ -60,7 +66,9 @@
       "https://ppt.ru/news/pravila-dorozhnogo-dvizheniya/obgon-na-lyubykh-perekrestkakh-zapretyat-s-1-marta-2027-goda",
       "https://pdd.ru/blog/pravitelstvo-utverdilo-izmeneniya-v-pdd-s-1-marta-2027-goda",
       "https://www.audit-it.ru/news/finance/1143280.html"
-    ]
+    ],
+    "image": "plan-pdd",
+    "photo_alt": "Две машины подъезжают к перекрёстку у деревни"
   },
   {
     "plan": "matkapital",
@@ -75,7 +83,9 @@
       "https://rg.ru/post/materinskij-kapital-v-2027-godu-skolko-sostavit-i-na-chto-ego-mozhno-potratit.html",
       "https://zaim.com/news/razmer-materinskogo-kapitala-v-2027-godu-prevysit-million/",
       "https://lenta.ru/articles/2026/11/10/matkapital-2027/"
-    ]
+    ],
+    "image": "plan-matkapital",
+    "photo_alt": "Семья с коляской у нового дома"
   },
   {
     "plan": "samozanyatye",
@@ -91,7 +101,9 @@
       "https://aif.ru/money/business/chto-izmenitsya-dlya-samozanyatyh-v-2027-godu",
       "https://www.rnk.ru/article/217493-samozanyatost-izmeneniya-nalogi",
       "https://www.sravni.ru/text/samozanyatye-2027-bolnichnye-kontrol-dokhodov-pravila-platform/"
-    ]
+    ],
+    "image": "plan-samozanyatye",
+    "photo_alt": "Столяр работает рубанком в домашней мастерской"
   },
   {
     "plan": "marta",
@@ -106,6 +118,8 @@
       "https://riamo.ru/articles/aktsenty/chto-izmenitsja-v-zakonah-v-2027-godu-uvelichenie-matkapitala-novye-pravila-pdd-i-baza-imei/",
       "https://news.ru/family/pravovye-voprosy/kakie-zakony-vstupyat-v-silu-v-2027-godu-tolko-uzhe-prinyatye-izmeneniya",
       "https://www.dp.ru/a/2026/12/11/chto-izmenitsja-v-zhizni-rossijan"
-    ]
+    ],
+    "image": "plan-marta",
+    "photo_alt": "Улица в начале марта, тает снег"
   }
 ]

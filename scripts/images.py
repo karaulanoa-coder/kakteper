@@ -31,8 +31,8 @@ def generate(scene, key):
 def store(slug, raw):
     im = Image.open(io.BytesIO(raw)).convert("RGB"); w, h = im.size; nh = min(h, w * 9 // 16); nw = min(w, nh * 16 // 9)
     im = im.crop(((w - nw) // 2, (h - nh) // 2, (w + nw) // 2, (h + nh) // 2)); out = ROOT / "static" / "img"; out.mkdir(exist_ok=True)
-    im.resize((1280, 720), Image.LANCZOS).save(out / f"{slug}.jpg", quality=82, optimize=True, progressive=True)
-    im.resize((1280, 720), Image.LANCZOS).save(out / f"{slug}.webp", quality=78, method=6)
+    im.resize((1200, 675), Image.LANCZOS).save(out / f"{slug}.jpg", quality=82, optimize=True, progressive=True)
+    im.resize((1200, 675), Image.LANCZOS).save(out / f"{slug}.webp", quality=78, method=6)
     im.resize((480, 270), Image.LANCZOS).save(out / f"{slug}-s.webp", quality=76, method=6)
 
 def main():
