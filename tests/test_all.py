@@ -46,3 +46,20 @@ def test_markdown_safe():
 
 def test_when():
     d = date(2026, 12, 30); assert [build.when(x, d) for x in ("2026-12-30", "2026-12-31", "2027-01-20", "2027-01-10")] == ["Уже действует", "Завтра", "Через 21\u00a0день", "Через 11\u00a0дней"]
+
+def test_plan_draft():
+    item = {"plan": "x", "title": "т", "source": "план", "query": "штраф", "must": "сколько", "photo": "road", "urls": ["u", "bad"]}
+    def fetch(u):
+        if u == "bad": raise OSError
+        return SRC
+    seen = []; d, _ = write.draft(item, fetch=fetch, model=lambda p: seen.append(p) or good())
+    assert d["plan"] == "x" and d["photo"] == "road" and [s["url"] for s in d["sources"]] == ["u"] and "«штраф»" in seen[0]
+
+def test_plan_is_valid():
+    plan, due = write.planned("2026-12-30"); assert due == [] and len({i["plan"] for i in plan}) == len(plan) >= 5
+    for i in plan: date.fromisoformat(i["from"]); assert i["urls"] and i["must"] and i["photo"] and write.PLAN.format(**i)
+
+def test_photo_files(tmp_path, monkeypatch):
+    import images, io; from PIL import Image
+    monkeypatch.setattr(images, "ROOT", tmp_path); (tmp_path / "static").mkdir(); b = io.BytesIO(); Image.new("RGB", (1000, 800)).save(b, "PNG"); images.store("a", b.getvalue())
+    assert Image.open(tmp_path / "static/img/a.jpg").size == (1280, 720) and Image.open(tmp_path / "static/img/a-s.webp").size == (480, 270)

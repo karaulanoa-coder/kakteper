@@ -19,14 +19,15 @@ title: 30–80 знаков, сначала суть и запрос, котор
 effective: дата вступления в силу, ГГГГ-ММ-ДД. who: 1–4 короткие группы людей. table: строки из трёх ячеек «что», «было», «стало».
 Если источник короткий, пиши коротко, от 150 слов: объясни простыми словами термины, кого это касается и что пока неизвестно.
 body: Markdown, 150–450 слов. Первый абзац — главный ответ. Затем подзаголовки ## на отдельных строках: что изменилось, кого не касается, что делать (по шагам), что пока неизвестно.
+photo: описание кадра для обложки по-английски, 1–2 предложения: предмет, место или люди со спины в обычной российской обстановке, прямо по теме статьи. Без текста, логотипов, известных людей и без человека за ноутбуком.
 facts: 3–8 главных утверждений, url источника и точная цитата из него (3–15 слов).
 
 ИСТОЧНИКИ
 {sources}"""
 S = {"type": "STRING"}; L = {"type": "ARRAY", "items": S}
-FIELDS = ["skip", "reason", "title", "description", "section", "effective", "missing", "who", "table", "body", "facts"]
+FIELDS = ["skip", "reason", "title", "description", "section", "effective", "missing", "who", "table", "body", "photo", "facts"]
 SCHEMA = {"type": "OBJECT", "required": FIELDS, "propertyOrdering": FIELDS, "properties": {"skip": {"type": "BOOLEAN"}, "reason": S, "title": S, "description": S, "section": {"type": "STRING", "enum": list(SITE["sections"])},
-    "effective": S, "missing": L, "who": L, "table": {"type": "ARRAY", "items": L}, "body": S,
+    "effective": S, "missing": L, "who": L, "table": {"type": "ARRAY", "items": L}, "body": S, "photo": S,
     "facts": {"type": "ARRAY", "items": {"type": "OBJECT", "required": ["claim", "url", "quote"], "properties": {"claim": S, "url": S, "quote": S}}}}}
 API = "https://generativelanguage.googleapis.com/v1beta/"
 
@@ -56,11 +57,29 @@ def ask(prompt):
             if r.status_code not in (404, 429, 500, 503): raise RuntimeError(last)
     raise RuntimeError(last)
 
+PLAN = """
+
+Это большая опорная статья по плану, а не короткая новость: 500–900 слов в body.
+Главный поисковый запрос: «{query}». Он должен стоять в начале title, в первом абзаце и в одном подзаголовке, но звучать естественно.
+Обязательно ответь на вопросы: {must}
+Отделяй принятое от предложенного. Если источники расходятся, напиши об этом в missing."""
+
+def planned(today):
+    """Статья из data/plan.json, которой пора появиться и которой ещё нет."""
+    f = DATA / "plan.json"; plan = json.loads(f.read_text()) if f.exists() else []
+    have = {p.get("plan") for p in load(DRAFTS) + load(POSTS)}
+    return plan, [i for i in plan if i["from"] <= today and not i.get("done") and i.get("tries", 0) < 6 and i["plan"] not in have]
+
 def draft(item, fetch=page_text, model=ask):
-    text = fetch(item["url"])
-    if len(text) < 400: return None, "в источнике почти нет текста"
-    texts = {item["url"]: text}
-    prompt = PROMPT.format(title=item["title"], today=datetime.now().date(), sections=json.dumps(SITE["sections"], ensure_ascii=False), sources=f"[{item['url']}]\n{text}")
+    texts = {}
+    for u in item.get("urls") or [item["url"]]:
+        try: texts[u] = fetch(u)
+        except Exception as e:
+            if not item.get("urls"): raise
+            print("источник не открылся:", u, type(e).__name__, file=sys.stderr)
+    if sum(map(len, texts.values())) < 400: return None, "в источнике почти нет текста"
+    prompt = PROMPT.format(title=item["title"], today=datetime.now().date(), sections=json.dumps(SITE["sections"], ensure_ascii=False), sources="\n\n".join(f"[{u}]\n{t}" for u, t in texts.items()))
+    if item.get("plan"): prompt += PLAN.format(**item)
     p = model(prompt)
     if p.get("skip"): return None, p.get("reason", "не для сайта")
     blank = {"title": "", "description": "", "section": "", "effective": "", "missing": [], "who": [], "table": [], "body": "", "facts": []}
@@ -69,7 +88,8 @@ def draft(item, fetch=page_text, model=ask):
         p = blank | model(prompt + "\n\nПрошлый вариант:\n" + json.dumps(p, ensure_ascii=False) + "\n\nИсправь всё:\n- " + "\n- ".join(bad))
         if p.get("skip"): return None, p.get("reason", "")
         bad = check(p, texts)
-    return p | {"slug": slugify(p["title"]), "problems": bad + [f"найти: {m}" for m in p["missing"]], "sources": [{"url": item["url"], "title": f"{item['title']} ({item['source']})"}],
+    return p | {"slug": slugify(p["title"]), "problems": bad + [f"найти: {m}" for m in p["missing"]], "sources": [{"url": u, "title": f"{item['title']} ({item['source']})" if not item.get("plan") else u.split("//")[-1].split("/")[0].removeprefix("www.")} for u in texts],
+                **({"plan": item["plan"], "photo": item["photo"]} if item.get("plan") else {}),
                 "created": datetime.now(timezone.utc).isoformat(timespec="seconds")}, ""
 
 def main():
@@ -81,6 +101,13 @@ def main():
         return
     room = min(SITE["drafts_per_run"], SITE["max_open_drafts"] - len(load(DRAFTS)))
     done, tried, rest = 0, 0, []
+    plan, due = planned(datetime.now(timezone.utc).date().isoformat())
+    for item in due[:room]:
+        try: post, why = draft(item)
+        except Exception as e: post, why = None, str(e)
+        if post: save(DRAFTS, post); item["done"] = post["slug"]; done += 1; print("по плану:", post["slug"], post["problems"] or "чисто")
+        else: item["tries"] = item.get("tries", 0) + 1; print("план не вышел:", item["plan"], why, file=sys.stderr)
+    if due: (DATA / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n")
     for item in reversed(inbox):  # сначала самое свежее
         if done >= room or tried >= 4 or item.get("tries", 0) >= 3: rest.append(item); continue
         tried += 1

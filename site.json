@@ -3,6 +3,7 @@
   "tagline": "Что меняется в законах, выплатах и правилах: с какого числа, кого касается и что делать",
   "url": "https://kakteper.ru",
   "demo": true,
+  "metrika": 116563914,
   "sections": {"avto": "Авто", "dengi": "Банки и вклады", "pensii": "Пенсии", "vyplaty": "Выплаты", "dokumenty": "Документы", "rabota": "Работа", "zhkh": "Жильё и ЖКХ", "zdorove": "Здоровье", "internet": "Связь и интернет"},
   "model": "gemini-3.8-flash",
   "drafts_per_run": 1,

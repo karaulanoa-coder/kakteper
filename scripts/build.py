@@ -53,7 +53,7 @@ def main(today=None):
     for k, n in menu.items(): page("section.html", f"/{k}/", name=n, key=k, posts=[p for p in posts if p["section"] == k])
     for p in posts:
         ld = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": p["title"], "description": p["description"], "datePublished": p["published"], "dateModified": p["updated"], "inLanguage": "ru",
-              "author": {"@type": "Organization", "name": SITE["name"], "url": URL + "/o-sayte/"}, "publisher": {"@type": "Organization", "name": SITE["name"]}, "mainEntityOfPage": URL + p["path"]}
+              "author": {"@type": "Organization", "name": SITE["name"], "url": URL + "/o-sayte/"}, "publisher": {"@type": "Organization", "name": SITE["name"]}, "mainEntityOfPage": URL + p["path"], **({"image": f"{URL}/static/img/{p['image']}.jpg"} if p.get("image") else {})}
         same = [x for x in posts if x is not p]; same.sort(key=lambda x: x["section"] != p["section"])
         page("post.html", p["path"], p=p, ld=json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c"), more=same[:3])
     page("about.html", "/o-sayte/")
