@@ -33,7 +33,8 @@
       "https://kontur-center.ru/news/elba/perevody-na-kartu-v-2027-godu-fns-poluchit-dannye-o-podozritelnyh-postupleniyah/"
     ],
     "image": "plan-perevody",
-    "photo_alt": "Покупатель на рынке держит телефон, чтобы перевести деньги продавцу"
+    "photo_alt": "Покупатель на рынке держит телефон, чтобы перевести деньги продавцу",
+    "done": "perevody-na-kartu-s-1-yanvarya-2027"
   },
   {
     "plan": "imei",
@@ -85,7 +86,8 @@
       "https://lenta.ru/articles/2026/11/10/matkapital-2027/"
     ],
     "image": "plan-matkapital",
-    "photo_alt": "Семья с коляской у нового дома"
+    "photo_alt": "Семья с коляской у нового дома",
+    "done": "materinskiy-kapital-2027"
   },
   {
     "plan": "samozanyatye",
@@ -103,7 +105,8 @@
       "https://www.sravni.ru/text/samozanyatye-2027-bolnichnye-kontrol-dokhodov-pravila-platform/"
     ],
     "image": "plan-samozanyatye",
-    "photo_alt": "Столяр работает рубанком в домашней мастерской"
+    "photo_alt": "Столяр работает рубанком в домашней мастерской",
+    "done": "samozanyatye-2027-chto-izmenitsya"
   },
   {
     "plan": "marta",

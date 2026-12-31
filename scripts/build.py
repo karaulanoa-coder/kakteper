@@ -63,5 +63,6 @@ def main(today=None):
     put("rss.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>{x(SITE["name"])}</title><link>{URL}/</link><description>{x(SITE["tagline"])}</description><language>ru</language>' + "".join(
         f"<item><title>{x(p['title'])}</title><link>{x(URL + p['path'])}</link><guid>{x(URL + p['path'])}</guid><pubDate>{format_datetime(datetime.fromisoformat(p['published']))}</pubDate><description>{x(p['description'])}</description></item>" for p in posts[:30]) + "</channel></rss>")
     put("robots.txt", "User-agent: *\nDisallow: /\n" if SITE["demo"] else f"User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n")
+    if SITE.get("indexnow"): put(SITE["indexnow"] + ".txt", SITE["indexnow"])  # ключ подтверждает Яндексу, что адреса шлёт владелец сайта
     print("страниц со статьями:", len(posts))
 if __name__ == "__main__": main()

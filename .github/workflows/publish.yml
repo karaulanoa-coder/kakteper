@@ -19,3 +19,5 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with: {path: dist}
       - uses: actions/deploy-pages@v4
+      - run: python scripts/ping.py # сообщить Яндексу о новых страницах; сбой не мешает публикации
+        continue-on-error: true

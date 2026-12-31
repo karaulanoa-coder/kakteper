@@ -80,3 +80,9 @@ def test_pdf_source(monkeypatch):
         content = b.getvalue()
         def raise_for_status(self): pass
     monkeypatch.setattr(write.requests, "get", lambda *a, **k: R()); assert write.page_text("u") == ""
+
+def test_ping_only_fresh():
+    import ping; from datetime import datetime, timezone
+    p = lambda s, d: {"section": "avto", "slug": s, "updated": d + "T00:00:00+00:00"}
+    now = datetime(2026, 12, 31, tzinfo=timezone.utc); u = ping.fresh_urls([p("new", "2026-12-30"), p("old", "2026-12-01")], now)
+    assert [x.split("/", 3)[3] for x in u] == ["", "avto/", "avto/new/"] and ping.fresh_urls([p("old", "2026-12-01")], now) == []

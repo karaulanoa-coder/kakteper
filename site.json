@@ -4,6 +4,7 @@
   "url": "https://kakteper.ru",
   "demo": false,
   "metrika": 116563914,
+  "indexnow": "f2296afa06845c83ab0df8032f57d822",
   "sections": {"avto": "Авто", "dengi": "Банки и вклады", "pensii": "Пенсии", "vyplaty": "Выплаты", "dokumenty": "Документы", "rabota": "Работа", "zhkh": "Жильё и ЖКХ", "zdorove": "Здоровье", "internet": "Связь и интернет"},
   "model": "gemini-3.8-flash",
   "drafts_per_run": 1,
